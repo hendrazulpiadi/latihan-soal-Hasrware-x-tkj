@@ -1,0 +1,1286 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ujian & Latihan Interaktif: Perangkat Keras & Perakitan Komputer</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                            800: '#1e40af',
+                            900: '#1e3a8a',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @media print {
+            .no-print { display: none !important; }
+            .print-only { display: block !important; }
+            body { background: white !important; color: black !important; }
+            .shadow-lg, .shadow-md, .shadow-sm { shadow: none !important; box-shadow: none !important; }
+            .border { border-color: #cbd5e1 !important; }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 font-sans min-h-screen flex flex-col text-slate-800">
+
+    <!-- Header / Navbar -->
+    <header class="bg-gradient-to-r from-blue-900 via-indigo-900 to-slate-900 text-white shadow-lg no-print">
+        <div class="max-w-5xl mx-auto px-4 py-4 flex flex-col sm:flex-row justify-between items-center gap-2">
+            <div class="flex items-center space-x-3">
+                <div class="bg-blue-600 p-2 rounded-lg text-white font-bold text-xl">
+                    💻
+                </div>
+                <div>
+                    <h1 class="text-lg font-bold leading-tight">Ujian & Latihan Perakitan Komputer</h1>
+                    <p class="text-xs text-blue-200">Dasar-Dasar Teknik Jaringan Komputer & Telekomunikasi (TJKT)</p>
+                </div>
+            </div>
+            <div class="text-xs bg-white/10 px-3 py-1.5 rounded-full border border-white/20">
+                <span id="header-status">Langkah 1: Identitas Siswa</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-grow max-w-5xl w-full mx-auto p-4 sm:p-6">
+
+        <!-- Stepper Indicator -->
+        <div class="mb-6 no-print">
+            <div class="flex items-center justify-between max-w-xl mx-auto relative">
+                <div class="absolute left-0 top-1/2 transform -translate-y-1/2 w-full h-1 bg-slate-200 -z-10"></div>
+                <div id="step-line" class="absolute left-0 top-1/2 transform -translate-y-1/2 w-0 h-1 bg-blue-600 transition-all duration-300 -z-10"></div>
+                
+                <div id="step-badge-1" class="flex flex-col items-center">
+                    <div class="w-9 h-9 rounded-full bg-blue-600 text-white flex items-center justify-center font-bold text-sm shadow">1</div>
+                    <span class="text-xs font-medium text-slate-700 mt-1">Data Diri</span>
+                </div>
+                <div id="step-badge-2" class="flex flex-col items-center">
+                    <div class="w-9 h-9 rounded-full bg-slate-200 text-slate-600 flex items-center justify-center font-bold text-sm shadow">2</div>
+                    <span class="text-xs font-medium text-slate-500 mt-1">Ujian (10 Soal)</span>
+                </div>
+                <div id="step-badge-3" class="flex flex-col items-center">
+                    <div class="w-9 h-9 rounded-full bg-slate-200 text-slate-600 flex items-center justify-center font-bold text-sm shadow">3</div>
+                    <span class="text-xs font-medium text-slate-500 mt-1">Hasil & Skor</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= PAGE 1: DATA DIRI ================= -->
+        <section id="page-data-diri" class="bg-white rounded-2xl shadow-md border border-slate-200 p-6 sm:p-8 max-w-2xl mx-auto">
+            <div class="text-center mb-6">
+                <h2 class="text-2xl font-bold text-slate-800">Formulir Identitas Siswa</h2>
+                <p class="text-sm text-slate-500 mt-1">Silakan isi data diri Anda sebelum memulai sesi latihan/ujian.</p>
+            </div>
+
+            <form id="form-data" onsubmit="startExam(event)" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-1">Nama Lengkap <span class="text-red-500">*</span></label>
+                    <input type="text" id="input-nama" required placeholder="Masukkan nama lengkap siswa..."
+                        class="w-full px-4 py-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none text-slate-800 transition">
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-1">Kelas / Rombel <span class="text-red-500">*</span></label>
+                        <select id="input-kelas" required class="w-full px-4 py-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none text-slate-800 transition">
+                            <option value="">-- Pilih Kelas --</option>
+                            <option value="X TJKT 1">X TJKT 1</option>
+                            <option value="X TJKT 2">X TJKT 2</option>
+                            <option value="X TJKT 3">X TJKT 3</option>
+                            <option value="X TKJ 1">X TKJ 1</option>
+                            <option value="X TKJ 2">X TKJ 2</option>
+                            <option value="Lainnya">Lainnya</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-1">NIS / NISN <span class="text-red-500">*</span></label>
+                        <input type="text" id="input-nis" required placeholder="Nomor Induk Siswa..."
+                            class="w-full px-4 py-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none text-slate-800 transition">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-1">Sekolah / Instansi</label>
+                    <input type="text" id="input-sekolah" value="SMKS Al-Azhar Batam"
+                        class="w-full px-4 py-2.5 rounded-lg border border-slate-300 bg-slate-50 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none text-slate-700 transition">
+                </div>
+
+                <!-- Info Box -->
+                <div class="bg-blue-50 border-l-4 border-blue-600 p-4 rounded-r-lg text-xs text-blue-900 space-y-1.5 mt-4">
+                    <p class="font-bold text-sm text-blue-900">📌 Ketentuan Ujian:</p>
+                    <ul class="list-disc list-inside space-y-1 text-slate-700">
+                        <li>Sesi ini berisi <strong>10 soal</strong> acak yang ditarik secara otomatis dari bank data (36 Soal).</li>
+                        <li>Topik mencakup <strong>Perangkat Keras Komputer</strong> dan <strong>Tahapan Perakitan & Troubleshooting</strong>.</li>
+                        <li>Waktu pengerjaan dialokasikan <strong>15 Menit</strong>.</li>
+                        <li>Skor maksimal adalah <strong>100</strong> (10 poin per soal benar). Pembahasan akan ditampilkan di akhir.</li>
+                    </ul>
+                </div>
+
+                <button type="submit" 
+                    class="w-full mt-6 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-bold py-3 px-6 rounded-xl shadow-lg hover:shadow-xl transition transform active:scale-95 flex items-center justify-center gap-2">
+                    <span>Mulai Ujian Sekarang</span>
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+                </button>
+            </form>
+        </section>
+
+
+        <!-- ================= PAGE 2: LEMBAR UJIAN ================= -->
+        <section id="page-ujian" class="hidden space-y-6">
+            <!-- Top Bar Ujian -->
+            <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 flex flex-col md:flex-row justify-between items-center gap-3">
+                <div class="flex items-center gap-3 w-full md:w-auto">
+                    <div class="w-10 h-10 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center font-bold">
+                        👤
+                    </div>
+                    <div>
+                        <h3 id="display-student-name" class="font-bold text-slate-800 text-sm">Siswa</h3>
+                        <p id="display-student-meta" class="text-xs text-slate-500">Kelas | NIS</p>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-4 w-full md:w-auto justify-between md:justify-end">
+                    <!-- Progress Badge -->
+                    <div class="bg-slate-100 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-700">
+                        Soal <span id="current-q-num" class="text-blue-600 font-bold text-sm">1</span> dari 10
+                    </div>
+
+                    <!-- Timer -->
+                    <div class="bg-amber-50 border border-amber-200 px-3 py-1.5 rounded-lg text-xs font-bold text-amber-800 flex items-center gap-1.5">
+                        <svg class="w-4 h-4 text-amber-600 animate-pulse" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                        <span>Sisa Waktu: <span id="timer-display" class="font-mono text-sm">15:00</span></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Question Box -->
+            <div class="bg-white rounded-2xl shadow-md border border-slate-200 p-6 sm:p-8">
+                <!-- Badge Kategori -->
+                <div class="flex justify-between items-center mb-4">
+                    <span id="q-category" class="bg-blue-100 text-blue-800 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">
+                        Kategori
+                    </span>
+                    <span class="text-xs text-slate-400 font-mono" id="q-id-code">ID: #01</span>
+                </div>
+
+                <!-- Teks Soal -->
+                <div class="mb-6">
+                    <h3 id="q-text" class="text-lg sm:text-xl font-bold text-slate-800 leading-relaxed">
+                        Pertanyaan akan muncul di sini...
+                    </h3>
+                </div>
+
+                <!-- Opsi Jawaban -->
+                <div id="q-options" class="space-y-3">
+                    <!-- Options inserted dynamically by JS -->
+                </div>
+            </div>
+
+            <!-- Navigasi & Palet Soal -->
+            <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <button id="btn-prev" onclick="prevQuestion()" 
+                        class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-lg text-sm transition flex items-center gap-1 disabled:opacity-40 disabled:cursor-not-allowed">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+                        <span>Sebelumnya</span>
+                    </button>
+
+                    <!-- Fast Nav Palette -->
+                    <div id="question-palette" class="flex flex-wrap gap-1.5 justify-center">
+                        <!-- 1..10 palette buttons -->
+                    </div>
+
+                    <button id="btn-next" onclick="nextQuestion()" 
+                        class="px-5 py-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg text-sm transition flex items-center gap-1">
+                        <span>Selanjutnya</span>
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                    </button>
+                </div>
+
+                <div class="pt-3 border-t border-slate-100 flex justify-end">
+                    <button onclick="confirmSubmit()" 
+                        class="px-6 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-lg text-sm shadow transition flex items-center gap-2">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                        <span>Selesaikan Ujian & Kumpulkan</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- ================= PAGE 3: HASIL & SKOR ================= -->
+        <section id="page-hasil" class="hidden space-y-6">
+            <!-- Score Card Header -->
+            <div class="bg-white rounded-2xl shadow-md border border-slate-200 overflow-hidden">
+                <div id="score-banner-bg" class="bg-gradient-to-r from-blue-600 to-indigo-700 p-6 sm:p-8 text-white text-center">
+                    <span id="score-badge-status" class="bg-white/20 text-white text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider mb-3 inline-block">
+                        HASIL EVALUASI
+                    </span>
+                    <h2 class="text-3xl sm:text-4xl font-extrabold mb-1">Skor Akhir Anda</h2>
+                    <div class="my-4 inline-block bg-white text-slate-900 rounded-2xl px-8 py-3 shadow-xl">
+                        <span id="display-final-score" class="text-5xl font-black text-blue-600">80</span>
+                        <span class="text-slate-400 font-bold text-xl">/ 100</span>
+                    </div>
+                    <p id="display-score-predicate" class="text-lg font-medium text-blue-100">
+                        Predikat: Sangat Baik (Tuntas)
+                    </p>
+                </div>
+
+                <!-- Summary Stats -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 divide-x divide-y sm:divide-y-0 divide-slate-200 bg-slate-50 border-b border-slate-200 text-center">
+                    <div class="p-4">
+                        <p class="text-xs text-slate-500 font-medium">Jawaban Benar</p>
+                        <p id="stat-correct" class="text-2xl font-bold text-emerald-600">8</p>
+                    </div>
+                    <div class="p-4">
+                        <p class="text-xs text-slate-500 font-medium">Jawaban Salah</p>
+                        <p id="stat-wrong" class="text-2xl font-bold text-rose-600">2</p>
+                    </div>
+                    <div class="p-4">
+                        <p class="text-xs text-slate-500 font-medium">Kosong / Tidak Dijawab</p>
+                        <p id="stat-empty" class="text-2xl font-bold text-slate-500">0</p>
+                    </div>
+                    <div class="p-4">
+                        <p class="text-xs text-slate-500 font-medium">Waktu Tempuh</p>
+                        <p id="stat-time" class="text-2xl font-bold text-blue-600">08:42</p>
+                    </div>
+                </div>
+
+                <!-- Student Info Printable -->
+                <div class="p-6 bg-white flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 text-xs text-slate-600">
+                    <div>
+                        <p><strong class="text-slate-800">Nama Siswa:</strong> <span id="res-nama">-</span></p>
+                        <p><strong class="text-slate-800">Kelas / NIS:</strong> <span id="res-kelas-nis">-</span></p>
+                        <p><strong class="text-slate-800">Sekolah:</strong> <span id="res-sekolah">-</span></p>
+                    </div>
+                    <div class="text-left sm:text-right">
+                        <p><strong class="text-slate-800">Tanggal Tes:</strong> <span id="res-tanggal">-</span></p>
+                        <p><strong class="text-slate-800">Sesi Soal:</strong> 10 Soal Acak Dari Database (36 Soal)</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex flex-wrap gap-3 justify-between items-center no-print">
+                <button onclick="restartExam()" 
+                    class="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl shadow transition flex items-center gap-2">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                    <span>Ulangi Ujian (Soal Acak Baru)</span>
+                </button>
+
+                <button onclick="window.print()" 
+                    class="px-5 py-2.5 bg-slate-800 hover:bg-slate-900 text-white font-bold rounded-xl shadow transition flex items-center gap-2">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+                    <span>Cetak / Simpan PDF Hasil</span>
+                </button>
+
+                <button onclick="downloadRaporPDF()" 
+                    class="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl shadow transition flex items-center gap-2">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                    <span>Unduh Rapor CP (PDF)</span>
+                </button>
+            </div>
+
+            <!-- Detailed Review Section -->
+            <div class="bg-white rounded-2xl shadow-md border border-slate-200 p-6 sm:p-8 space-y-6">
+                <div class="border-b border-slate-200 pb-4">
+                    <h3 class="text-xl font-bold text-slate-800">Pembahasan & Evaluasi Jawaban</h3>
+                    <p class="text-xs text-slate-500 mt-1">Tinjau kembali jawaban Anda untuk mempelajari konsep perangkat keras dan prosedur perakitan komputer.</p>
+                </div>
+
+                <div id="review-container" class="space-y-6">
+                    <!-- Dynamic review questions list -->
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-slate-800 text-slate-400 py-4 text-center text-xs no-print mt-auto">
+        <p>&copy; Media Pembelajaran TJKT / TKJ - Pemahaman Perangkat Keras & Perakitan Komputer</p>
+    </footer>
+
+    <!-- JavaScript Application Logic -->
+    <script>
+        // DATABASE SOAL (36 SOAL LENGKAP: HARDWARE & PERAKITAN KOMPUTER)
+        const QUESTION_BANK = [
+            {
+                id: 1,
+                category: "Hardware Komputer",
+                question: "Komponen komputer yang berfungsi sebagai 'otak' sistem untuk memproses data dan mengeksekusi instruksi program adalah...",
+                options: [
+                    "RAM (Random Access Memory)",
+                    "CPU (Central Processing Unit)",
+                    "GPU (Graphics Processing Unit)",
+                    "Power Supply Unit (PSU)",
+                    "Motherboard"
+                ],
+                answer: 1,
+                explanation: "CPU (Central Processing Unit) atau processor adalah unit pemroses utama yang bertindak sebagai otak komputer untuk mengeksekusi semua instruksi data."
+            },
+            {
+                id: 2,
+                category: "Hardware Komputer",
+                question: "Jenis memori komputer yang bersifat volatile (data hilang saat listrik dimatikan) dan berfungsi menyimpan data sementara yang sedang diproses CPU adalah...",
+                options: [
+                    "Hard Disk Drive (HDD)",
+                    "Solid State Drive (SSD)",
+                    "ROM (Read Only Memory)",
+                    "RAM (Random Access Memory)",
+                    "NVMe M.2"
+                ],
+                answer: 3,
+                explanation: "RAM adalah memori utama yang bersifat volatile, menyimpan data sementara yang aktif digunakan oleh aplikasi dan sistem operasi agar cepat diakses CPU."
+            },
+            {
+                id: 3,
+                category: "Hardware Komputer",
+                question: "Papan sirkuit utama yang menghubungkan seluruh komponen komputer seperti CPU, RAM, GPU, dan storage adalah...",
+                options: [
+                    "Backplane",
+                    "Expansion Card",
+                    "Motherboard / Mainboard",
+                    "Power Distribution Unit",
+                    "Chassis Base"
+                ],
+                answer: 2,
+                explanation: "Motherboard (atau mainboard) adalah papan PCB utama yang berisi sirkuit, socket, dan bus untuk menghubungkan seluruh komponen komputer."
+            },
+            {
+                id: 4,
+                category: "Hardware Komputer",
+                question: "Manakah di bawah ini yang merupakan media penyimpanan berbasis NVMe yang memanfaatkan jalur PCIe dengan kecepatan transfer paling tinggi saat ini?",
+                options: [
+                    "SSD SATA 2.5 inci",
+                    "Harddisk 3.5 inci SATA",
+                    "SSD M.2 NVMe PCIe",
+                    "Optical Drive DVD-RW",
+                    "Flashdisk USB 2.0"
+                ],
+                answer: 2,
+                explanation: "SSD M.2 NVMe memanfaatkan jalur PCIe yang memberikan kecepatan baca/tulis jauh lebih tinggi (bisa mencapai 3500-7000 MB/s) dibanding SSD SATA (±550 MB/s)."
+            },
+            {
+                id: 5,
+                category: "Hardware Komputer",
+                question: "Komponen yang bertugas mengubah arus listrik AC dari stopkontak PLN menjadi arus DC bertegangan rendah yang stabil untuk komponen komputer adalah...",
+                options: [
+                    "Inverter",
+                    "Power Supply Unit (PSU)",
+                    "Stabilizer / AVR",
+                    "UPS",
+                    "Voltage Regulator Module (VRM)"
+                ],
+                answer: 1,
+                explanation: "PSU (Power Supply Unit) merubah listrik AC (Alternating Current) menjadi arus DC (Direct Current) dengan voltase +12V, +5V, dan +3.3V untuk komponen komputer."
+            },
+            {
+                id: 6,
+                category: "Hardware Komputer",
+                question: "Slot pada motherboard yang umumnya digunakan untuk memasang Kartu Grafis / VGA Card dedicated berkualis tinggi adalah...",
+                options: [
+                    "Slot PCI Legacy",
+                    "Slot PCIe x1",
+                    "Slot PCIe x16",
+                    "Slot M.2 NVMe",
+                    "Slot DIMM RAM"
+                ],
+                answer: 2,
+                explanation: "Slot PCIe x16 menawarkan bandwidth terbesar pada motherboard sehingga dialokasikan khusus untuk kartu grafis (GPU/VGA card)."
+            },
+            {
+                id: 7,
+                category: "Hardware Komputer",
+                question: "Thermal Paste (pasta pendingin) diaplikasikan di antara permukaan processor dan heatsink pendingin dengan tujuan untuk...",
+                options: [
+                    "Perekat agar processor tidak bergeser dari socket",
+                    "Pelindung processor dari kelembapan udara",
+                    "Mengisi celah mikroskopis udara agar hantaran panas ke heatsink maksimal",
+                    "Isolator listrik untuk mencegah konsleting",
+                    "Pembersih debu pada permukaan processor"
+                ],
+                answer: 2,
+                explanation: "Thermal paste berfungsi menyalurkan panas secara efisien dari processor ke heatsink dengan cara mengisi celah-celah udara mikroskopis di antara kedua permukaan."
+            },
+            {
+                id: 8,
+                category: "Tahapan Perakitan",
+                question: "Tindakan K3LH penting sebelum menyentuh komponen elektronik komputer untuk mencegah kerusakan akibat listrik statis dari tubuh dirakit adalah...",
+                options: [
+                    "Menggunakan sarung tangan kain biasa",
+                    "Menggunakan gelang anti-statis (ESD wrist strap) atau menyentuh casing logam terbumi",
+                    "Mencuci tangan dengan air mengalir",
+                    "Memakai sepatu berhak tinggi",
+                    "Mengoleskan alkohol pada jemari"
+                ],
+                answer: 1,
+                explanation: "Listrik statis (Electrostatic Discharge / ESD) dapat merusak chip mikroskopis pada RAM/CPU. Penggunaan gelang anti-statis menetralisir muatan statis tubuh."
+            },
+            {
+                id: 9,
+                category: "Tahapan Perakitan",
+                question: "Pada processor Intel modern berarsitektur LGA (Land Grid Array), di manakah letak pin-pin kontaktor tembaga berada?",
+                options: [
+                    "Berada di bagian bawah fisik processor",
+                    "Berada pada socket di motherboard",
+                    "Berada di kabel heatsink cooler",
+                    "Berada di dalam chipset motherboard",
+                    "Tidak memiliki pin fisik sama sekali"
+                ],
+                answer: 1,
+                explanation: "LGA (Land Grid Array) memiliki pin-pin halus yang berada pada socket motherboard, sedangkan bagian bawah processor Intel berupa titik kontak datar (pads)."
+            },
+            {
+                id: 10,
+                category: "Tahapan Perakitan",
+                question: "Sebaliknya, pada processor AMD soket PGA (Pin Grid Array) klasik seperti AM3/AM4, pin-pin penancap berada di...",
+                options: [
+                    "Socket Motherboard",
+                    "Fisik bawah Processor",
+                    "Kabel Power CPU",
+                    "Sisi samping Heatsink",
+                    "Slot PCIe"
+                ],
+                answer: 1,
+                explanation: "PGA (Pin Grid Array) memiliki jarum-jarum pin fisik yang menempel langsung di bagian bawah processor, yang ditancapkan ke socket bertipe ZIF pada motherboard."
+            },
+            {
+                id: 11,
+                category: "Tahapan Perakitan",
+                question: "Manakah urutan perakitan awal yang paling disarankan di luar casing (Bench Test) sebelum motherboard dipasang ke casing?",
+                options: [
+                    "Memasang PSU -> Casing -> Motherboard -> CPU -> RAM",
+                    "Memasang CPU + Cooler + RAM ke Motherboard -> Uji Nyala Luar -> Pasang ke Casing",
+                    "Memasang GPU ke Casing -> Pasang Motherboard -> Pasang CPU",
+                    "Memasang Harddisk -> Casing -> Motherboard -> CPU",
+                    "Memasang Kabel Front Panel -> Pasang RAM -> Pasang CPU"
+                ],
+                answer: 1,
+                explanation: "Praktik terbaik adalah memasang CPU, Cooler, dan RAM di luar casing terlebih dahulu untuk pengujian awal dan kemudahan ruang gerak tangan sebelum ditaruh di dalam casing."
+            },
+            {
+                id: 12,
+                category: "Tahapan Perakitan",
+                question: "Baut penyangga berbahan kuningan yang wajib dipasang di casing sebelum menempelkan motherboard agar tidak menyentuh pelat casing langsung dan menyebabkan korsleting disebut...",
+                options: [
+                    "Thumbscrew",
+                    "Motherboard Stand-off (Hex Standoff)",
+                    "PCI Bracket Screw",
+                    "SSD Mounting Pin",
+                    "SATA Lock Washer"
+                ],
+                answer: 1,
+                explanation: "Stand-off adalah baut peninggi/penyangga yang menjaga jarak antara PCB motherboard dengan pelat besi casing untuk mencegah jalur sirkuit bawah korslet."
+            },
+            {
+                id: 13,
+                category: "Tahapan Perakitan",
+                question: "Panel plat tipis logam/plastik yang dipasang di bagian belakang casing untuk menutupi celah port I/O motherboard dinamakan...",
+                options: [
+                    "Dust Filter",
+                    "I/O Shield / Backplate I/O",
+                    "Expansion Slot Cover",
+                    "Front Panel Mesh",
+                    "Bezel Plate"
+                ],
+                answer: 1,
+                explanation: "I/O Shield dipasang di rangka belakang casing untuk melindungi port I/O motherboard dari debu serta memberikan grounding estetis."
+            },
+            {
+                id: 14,
+                category: "Tahapan Perakitan",
+                question: "Kabel daya utama dari Power Supply yang memasok listrik terbesar ke sirkuit motherboard memiliki jumlah pin...",
+                options: [
+                    "Kabel 4-pin ATX",
+                    "Kabel 8-pin EPS",
+                    "Kabel 24-pin ATX Main Power",
+                    "Kabel 6-pin PCIe",
+                    "Kabel SATA Power 15-pin"
+                ],
+                answer: 2,
+                explanation: "Kabel ATX Main Power 24-pin (atau 20+4 pin) adalah kabel daya utama dari PSU untuk menyuplai daya seluruh jalur motherboard."
+            },
+            {
+                id: 15,
+                category: "Tahapan Perakitan",
+                question: "Kabel daya PSU khusus yang berfungsi memberikan suplai listrik tambahan khusus untuk Processor / CPU adalah konektor...",
+                options: [
+                    "ATX 24-pin",
+                    "EPS / CPU Power 4+4 pin (8-pin)",
+                    "PCIe 6+2 pin",
+                    "Molex 4-pin",
+                    "SATA Power 15-pin"
+                ],
+                answer: 1,
+                explanation: "Konektor CPU Power (4-pin atau 8-pin / 4+4 pin) dicolokkan ke soket dekat posisi processor pada motherboard khusus untuk daya CPU."
+            },
+            {
+                id: 16,
+                category: "Tahapan Perakitan",
+                question: "Pin Front Panel pada motherboard tempat menghubungkan tombol Power di casing adalah...",
+                options: [
+                    "RESET SW",
+                    "HDD LED",
+                    "POWER SW (Power Switch)",
+                    "POWER LED",
+                    "SPEAKER"
+                ],
+                answer: 2,
+                explanation: "POWER SW (Power Switch) terhubung ke saklar tombol daya pada casing depan untuk memicu kontak menyalakan komputer."
+            },
+            {
+                id: 17,
+                category: "Tahapan Perakitan",
+                question: "Saat memasang keping RAM pada slot DIMM, indikator utama bahwa RAM telah terpasang dengan benar dan rapat adalah...",
+                options: [
+                    "Terlihat lampu LED indikator menyala merah",
+                    "Pengunci (latch) di ujung slot RAM berbunyi 'klik' dan menutup otomatis",
+                    "RAM terasa longgar saat digoyangkan",
+                    "Tidak ada hambatan sama sekali saat ditekan",
+                    "PIN emas RAM masih terlihat menonjol separuh"
+                ],
+                answer: 1,
+                explanation: "RAM terpasang presisi ketika ditekan secara tegak lurus hingga pengunci di kedua/salah satu ujung slot RAM menutup sendiri dengan bunyi 'klik'."
+            },
+            {
+                id: 18,
+                category: "Hardware & Perakitan",
+                question: "Baterai kancing berbentuk pipih tipe CR2032 di motherboard berfungsi untuk...",
+                options: [
+                    "Menyuplai daya ke processor saat mati listrik",
+                    "Menyimpan pengaturan waktu (RTA) dan konfigurasi BIOS/UEFI saat komputer mati",
+                    "Memberikan daya pada lampu LED RGB",
+                    "Mempercepat proses pembacaan SSD",
+                    "Mengisi daya cadangan untuk fan cooler"
+                ],
+                answer: 1,
+                explanation: "Baterai CMOS (CR2032) menjaga chip CMOS tetap dialiri daya kecil agar konfigurasi BIOS dan jam/tanggal sistem tidak ter-reset saat listrik padam."
+            },
+            {
+                id: 19,
+                category: "Troubleshooting Perakitan",
+                question: "Proses pengujian otomatis yang dilakukan oleh BIOS/UEFI saat pertama kali komputer dinyalakan untuk mengecek fungsi hardware dasar dinamakan...",
+                options: [
+                    "Bootloading",
+                    "POST (Power-On Self-Test)",
+                    "Benchmark Test",
+                    "Overclocking",
+                    "Stress Testing"
+                ],
+                answer: 1,
+                explanation: "POST (Power-On Self-Test) adalah diagnosa awal yang dijalankan firmware BIOS untuk memeriksa keberadaan dan kesehatan CPU, RAM, VGA, dan keyboard."
+            },
+            {
+                id: 20,
+                category: "Troubleshooting Perakitan",
+                question: "Jika komputer dirakit, kipas berputar namun layar monitor 'No Display' dan terdengar bunyi Beep panjang berulang-ulang dari buzzer BIOS, kemungkinan besar masalah pada...",
+                options: [
+                    "Kabel Power Supply lepas",
+                    "Modul RAM kotor, kurang terancap, atau rusak",
+                    "Harddisk belum terformat",
+                    "Kabel USB keyboard tertukar",
+                    "Kipas CPU mati"
+                ],
+                answer: 1,
+                explanation: "Kode beep berulang / beep panjang secara umum pada BIOS AMI/Award mengindikasikan masalah kegagalan deteksi memori utama (RAM)."
+            },
+            {
+                id: 21,
+                category: "Hardware Komputer",
+                question: "Form factor motherboard ukuran standar yang paling populer untuk PC Desktop tower dengan slot ekspansi melimpah adalah...",
+                options: [
+                    "Mini-ITX",
+                    "Micro-ATX (mATX)",
+                    "ATX (Advanced Technology Extended)",
+                    "E-ATX (Extended ATX)",
+                    "Pico-ITX"
+                ],
+                answer: 2,
+                explanation: "ATX adalah standar ukuran motherboard PC desktop paling umum (305 × 244 mm) yang menyediakan banyak slot PCIe dan slot RAM."
+            },
+            {
+                id: 22,
+                category: "Hardware Komputer",
+                question: "Port jaringan kabel pada I/O shield motherboard yang digunakan untuk memasang konektor kabel UTP RJ-45 adalah...",
+                options: [
+                    "Port Serial COM",
+                    "Port LAN / Ethernet RJ-45",
+                    "Port DisplayPort",
+                    "Port S/PDIF Optical",
+                    "Port USB Type-C"
+                ],
+                answer: 1,
+                explanation: "Port Ethernet (RJ-45) digunakan untuk menghubungkan komputer ke jaringan lokal (LAN) atau modem/router memakai kabel UTP."
+            },
+            {
+                id: 23,
+                category: "Troubleshooting Perakitan",
+                question: "Apa akibat fatal jika seorang teknisi lupa melepas stiker pelindung plastik tipis di bagian bawah Heatsink Cooler sebelum memasangnya ke CPU?",
+                options: [
+                    "Processor tidak bisa dinyalakan sama sekali",
+                    "Suhu CPU akan langsung sangat panas (overheating/thermal throttling)",
+                    "Kipas heatsink berputar kencang tanpa henti",
+                    "RAM tidak akan terdeteksi BIOS",
+                    "Motherboard terhalang korslet"
+                ],
+                answer: 1,
+                explanation: "Plastik pelindung heatsink bertindak sebagai isolator panas, mencegah transfer panas dari CPU ke heatsink sehingga CPU cepat panas berlebih (overheat)."
+            },
+            {
+                id: 24,
+                category: "Tahapan Perakitan",
+                question: "Kabel daya ber-pin 6+2 (8-pin) dari Power Supply yang ditancapkan ke Kartu Grafis (VGA Card) dedicated adalah...",
+                options: [
+                    "Molex Connector",
+                    "PCIe Power Cable",
+                    "EPS CPU Cable",
+                    "SATA Power Cable",
+                    "Floppy Power Cable"
+                ],
+                answer: 1,
+                explanation: "Kabel PCIe Power (6-pin atau 6+2 pin) khusus memasok daya daya besar tambahan langsung ke kartu grafis (GPU)."
+            },
+            {
+                id: 25,
+                category: "Hardware Komputer",
+                question: "Perbedaan utama antara SSD SATA dengan Harddisk (HDD) mekanis terletak pada...",
+                options: [
+                    "SSD menggunakan piringan cakram magnetik berputar",
+                    "SSD menggunakan chip memori flash NAND tanpa komponen bergerak",
+                    "HDD jauh lebih cepat daripada SSD NVMe",
+                    "SSD membutuhkan daya listrik AC lebih tinggi",
+                    "HDD tidak tahan benturan"
+                ],
+                answer: 1,
+                explanation: "SSD menyimpan data pada chip flash NAND (elektronik), sedangkan HDD memakai piringan magnetik (merekam mekanis) yang rentan jika terkena guncangan."
+            },
+            {
+                id: 26,
+                category: "Tahapan Perakitan",
+                question: "Fitur pada casing komputer dan motherboard untuk merapikan alur jalur kabel di belakang pelat motherboard dinamakan...",
+                options: [
+                    "Wire Stripping",
+                    "Cable Management",
+                    "Cable Crimping",
+                    "Bridging Wire",
+                    "Jumpering"
+                ],
+                answer: 1,
+                explanation: "Cable Management adalah seni mengurutkan dan mengikat kabel di bagian belakang casing agar aliran udara (airflow) lancar dan tampilan rapi."
+            },
+            {
+                id: 27,
+                category: "Hardware Komputer",
+                question: "Sertifikasi efisiensi energi pada Power Supply yang menjamin efisiensi daya minimal 80% pada berbagai beban beban kerja adalah...",
+                options: [
+                    "Gold Standard",
+                    "ISO 9001",
+                    "80 PLUS (White, Bronze, Silver, Gold, Platinum, Titanium)",
+                    "Energy Star 5.0",
+                    "RoHS Certified"
+                ],
+                answer: 2,
+                explanation: "Sertifikasi 80 PLUS menjamin unit PSU mengubah minimal 80% daya AC dari dinding menjadi arus DC tanpa terbuang banyak menjadi panas terbuang."
+            },
+            {
+                id: 28,
+                category: "Troubleshooting Perakitan",
+                question: "Komputer baru dirakit saat tombol power ditekan tidak ada reaksi sama sekali (lampu mati, kipas diam). Langkah diagnosa paling awal adalah...",
+                options: [
+                    "Membongkar ulang processor dan memasang ulang pasta",
+                    "Mengecek saklar rocker PSU (I/O) dan memastikan kabel AC dicolok sempurna ke stopkontak",
+                    "Mengganti motherboard baru",
+                    "Membeli monitor baru",
+                    "Mereset jam BIOS"
+                ],
+                answer: 1,
+                explanation: "Langkah mendasar troubleshooting 'Dead PC' adalah memeriksa sumber listrik fisik: kabel power AC, stopkontak, saklar fisik ON/OFF (I/O) di belakang PSU."
+            },
+            {
+                id: 29,
+                category: "Hardware Komputer",
+                question: "Jenis socket pendingin cair untuk CPU yang menggunakan radiator, kipas, pompa, dan cairan pendingin tertutup dari pabrik disebut...",
+                options: [
+                    "Stock Air Cooler",
+                    "Tower Air Cooler",
+                    "AIO (All-In-One) Liquid Cooler",
+                    "Custom Open Loop Watercooling",
+                    "Passive Heatsink Fanless"
+                ],
+                answer: 2,
+                explanation: "AIO (All-In-One) Liquid Cooler adalah sistem pendingin cairan siap pakai tertutup pabrik yang terdiri dari waterblock/pump, selang, dan radiator."
+            },
+            {
+                id: 30,
+                category: "Tahapan Perakitan",
+                question: "Di mana posisi penguncian takik (notch) pada keping RAM saat hendak dipasang ke slot motherboard?",
+                options: [
+                    "Bebas, bisa dibolak-balik",
+                    "Harus disesuaikan dengan sekat tonjolan pembatas pada slot DIMM motherboard",
+                    "Menghadap ke arah luar casing",
+                    "Harus selalu menghadap ke arah kipas PSU",
+                    "Menghadap ke port SATA"
+                ],
+                answer: 1,
+                explanation: "Keping RAM memiliki takik (coakan/notch) asimetris yang berfungsi sebagai 'keying' agar RAM tidak terpasang terbalik atau salah jenis slot generasi."
+            },
+            {
+                id: 31,
+                category: "Hardware Komputer",
+                question: "Sistem BIOS modern yang mendukung antarmuka grafis (GUI) berbasis mouse, dukungan drive berkapasitas >2TB (GPT), dan boot lebih cepat adalah...",
+                options: [
+                    "CMOS Legacy",
+                    "UEFI (Unified Extensible Firmware Interface)",
+                    "MS-DOS Kernel",
+                    "MBR Firmware",
+                    "Post-BIOS V2"
+                ],
+                answer: 1,
+                explanation: "UEFI adalah standar firmware modern pengganti BIOS Legacy tradisional yang mendukung antarmuka grafis, booting lebih cepat, dan fitur keamanan Secure Boot."
+            },
+            {
+                id: 32,
+                category: "Tahapan Perakitan",
+                question: "Perangkat alat perkakas (tools) utama yang paling krusial dan wajib disiapkan dalam perakitan PC adalah...",
+                options: [
+                    "Tang Potong Kabel",
+                    "Obeng Plus (Phillips Head #2) berperekat magnetik",
+                    "Solder Listrik 40W",
+                    "Tespen Listrik",
+                    "Kunci Pas Set"
+                ],
+                answer: 1,
+                explanation: "Hampir 95% baut komputer (casing, motherboard, psu, drive, pcie) menggunakan standar sekrup Phillips (+) ukuran #2, idealnya berperekat magnet."
+            },
+            {
+                id: 33,
+                category: "Hardware Komputer",
+                question: "Mekanisme pengatur arah aliran udara (Airflow) casing yang ideal untuk menjaga suhu komponen PC tetap adem adalah...",
+                options: [
+                    "Kipas depan memasukkan udara (Intake), kipas belakang/atas mengeluarkan udara (Exhaust)",
+                    "Semua kipas bertindak sebagai Exhaust",
+                    "Semua kipas bertindak sebagai Intake",
+                    "Kipas belakang memasukkan udara, kipas depan mengeluarkan udara",
+                    "Tidak memerlukan kipas casing sama sekali"
+                ],
+                answer: 0,
+                explanation: "Manajemen airflow positif/seimbang mengalirkan udara dingin dari depan/bawah (Intake) dan membuang udara panas ke belakang/atas (Exhaust)."
+            },
+            {
+                id: 34,
+                category: "Tahapan Perakitan",
+                question: "Untuk konfigurasi Dual Channel Memory RAM 2 keping pada motherboard 4 slot DIMM (Slot A1, A2, B1, B2), pemasangan optimal umumnya ditaruh pada slot...",
+                options: [
+                    "Slot 1 dan Slot 2 (A1 & A2)",
+                    "Slot 2 dan Slot 4 (A2 & B2)",
+                    "Slot 3 dan Slot 4 (B1 & B2)",
+                    "Slot 1 dan Slot 4 (A1 & B2)",
+                    "Sembarang slot secara acak"
+                ],
+                answer: 1,
+                explanation: "Panduan teknis mayoritas motherboard menyarankan pemasangan 2 keping RAM pada slot berseling A2 dan B2 (Slot 2 & 4) untuk mengaktifkan mode Dual Channel."
+            },
+            {
+                id: 35,
+                category: "Troubleshooting Perakitan",
+                question: "Gejala 'Thermal Throttling' pada processor saat komputer diberi beban berat ditandai dengan...",
+                options: [
+                    "Komputer semakin cepat mengeksekusi data",
+                    "Penurunan kecepatan clock CPU secara otomatis untuk menurunkan suhu panas yang ekstrem",
+                    "Layar komputer berubah warna menjadi hijau",
+                    "Kipas pendingin berhenti berputar",
+                    "Kapasitas RAM berkurang"
+                ],
+                answer: 1,
+                explanation: "Thermal Throttling adalah mekanisme proteksi CPU untuk menurunkan performa/frekuensi clock secara otomatis agar suhu tidak melewati batas aman (misal 95°C-100°C)."
+            },
+            {
+                id: 36,
+                category: "Tahapan Perakitan",
+                question: "Saat memasang Processor pada socket ZIF (Zero Insertion Force), hal yang harus dilakukan adalah...",
+                options: [
+                    "Menekan processor dengan kuat sampai berbunyi kretek",
+                    "Memastikan tanda segitiga di pojok processor sejajar dengan tanda segitiga di socket motherboard",
+                    "Memutar processor 90 derajat secara paksa",
+                    "Memberi lapisan lem di pinggir soket",
+                    "Mengikat processor dengan kawat"
+                ],
+                answer: 1,
+                explanation: "Zero Insertion Force (ZIF) dirancang agar processor masuk tanpa tekanan. Tanda segitiga emas di pojok processor harus pas dipatutkan dengan segitiga di socket."
+            }
+        ];
+
+        // GLOBAL APPLICATION STATE
+        let studentData = {
+            nama: '',
+            kelas: '',
+            nis: '',
+            sekolah: ''
+        };
+
+        let currentExamQuestions = []; // 10 randomly selected questions
+        let studentAnswers = new Array(10).fill(null); // User's choices (0..4 or null)
+        let currentQuestionIdx = 0;
+        let timerInterval = null;
+        let timeRemaining = 15 * 60; // 15 minutes in seconds
+        let startTime = null;
+        let endTime = null;
+
+        // STEP 1: START EXAM
+        function startExam(e) {
+            e.preventDefault();
+
+            // Get form inputs
+            studentData.nama = document.getElementById('input-nama').value.trim();
+            studentData.kelas = document.getElementById('input-kelas').value;
+            studentData.nis = document.getElementById('input-nis').value.trim();
+            studentData.sekolah = document.getElementById('input-sekolah').value.trim() || 'SMK Negeri';
+
+            if (!studentData.nama || !studentData.kelas || !studentData.nis) {
+                alert('Silakan lengkapi semua data diri yang wajib diisi (*)!');
+                return;
+            }
+
+            // Shuffle and pick 10 questions randomly from database
+            currentExamQuestions = getRandomQuestions(QUESTION_BANK, 10);
+            studentAnswers = new Array(10).fill(null);
+            currentQuestionIdx = 0;
+            timeRemaining = 15 * 60;
+            startTime = new Date();
+
+            // UI Setup
+            document.getElementById('display-student-name').innerText = studentData.nama;
+            document.getElementById('display-student-meta').innerText = `${studentData.kelas} | NIS: ${studentData.nis}`;
+
+            // Switch Page
+            showPage('page-ujian');
+            updateStepper(2);
+            document.getElementById('header-status').innerText = 'Langkah 2: Sesi Ujian Berlangsung';
+
+            // Build Palette & Render Q1
+            buildPalette();
+            renderQuestion(currentQuestionIdx);
+
+            // Start Timer
+            startTimer();
+        }
+
+        // UTILITY: Get Random N elements from Array
+        function getRandomQuestions(arr, n) {
+            let shuffled = [...arr].sort(() => 0.5 - Math.random());
+            return shuffled.slice(0, n);
+        }
+
+        // PAGE SWITCHER
+        function showPage(pageId) {
+            document.getElementById('page-data-diri').classList.add('hidden');
+            document.getElementById('page-ujian').classList.add('hidden');
+            document.getElementById('page-hasil').classList.add('hidden');
+
+            document.getElementById(pageId).classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // STEPPER UPDATER
+        function updateStepper(step) {
+            const line = document.getElementById('step-line');
+            const b1 = document.getElementById('step-badge-1').children[0];
+            const b2 = document.getElementById('step-badge-2').children[0];
+            const b3 = document.getElementById('step-badge-3').children[0];
+
+            if (step === 1) {
+                line.style.width = '0%';
+                b1.className = 'w-9 h-9 rounded-full bg-blue-600 text-white flex items-center justify-center font-bold text-sm shadow';
+                b2.className = 'w-9 h-9 rounded-full bg-slate-200 text-slate-600 flex items-center justify-center font-bold text-sm shadow';
+                b3.className = 'w-9 h-9 rounded-full bg-slate-200 text-slate-600 flex items-center justify-center font-bold text-sm shadow';
+            } else if (step === 2) {
+                line.style.width = '50%';
+                b1.className = 'w-9 h-9 rounded-full bg-emerald-600 text-white flex items-center justify-center font-bold text-sm shadow';
+                b2.className = 'w-9 h-9 rounded-full bg-blue-600 text-white flex items-center justify-center font-bold text-sm shadow';
+                b3.className = 'w-9 h-9 rounded-full bg-slate-200 text-slate-600 flex items-center justify-center font-bold text-sm shadow';
+            } else if (step === 3) {
+                line.style.width = '100%';
+                b1.className = 'w-9 h-9 rounded-full bg-emerald-600 text-white flex items-center justify-center font-bold text-sm shadow';
+                b2.className = 'w-9 h-9 rounded-full bg-emerald-600 text-white flex items-center justify-center font-bold text-sm shadow';
+                b3.className = 'w-9 h-9 rounded-full bg-blue-600 text-white flex items-center justify-center font-bold text-sm shadow';
+            }
+        }
+
+        // TIMER FUNCTION
+        function startTimer() {
+            clearInterval(timerInterval);
+            timerInterval = setInterval(() => {
+                timeRemaining--;
+                let m = Math.floor(timeRemaining / 60);
+                let s = timeRemaining % 60;
+                document.getElementById('timer-display').innerText = 
+                    `${m < 10 ? '0' : ''}${m}:${s < 10 ? '0' : ''}${s}`;
+
+                if (timeRemaining <= 0) {
+                    clearInterval(timerInterval);
+                    alert('Waktu pengerjaan habis! Jawaban Anda akan otomatis dikumpulkan.');
+                    finishExam();
+                }
+            }, 1000);
+        }
+
+        // RENDER QUESTION
+        function renderQuestion(index) {
+            currentQuestionIdx = index;
+            const q = currentExamQuestions[index];
+
+            document.getElementById('current-q-num').innerText = index + 1;
+            document.getElementById('q-category').innerText = q.category;
+            document.getElementById('q-id-code').innerText = `ID Soal: #${q.id}`;
+            document.getElementById('q-text').innerText = `${index + 1}. ${q.question}`;
+
+            // Render Options
+            const optsContainer = document.getElementById('q-options');
+            optsContainer.innerHTML = '';
+
+            const optionLetters = ['A', 'B', 'C', 'D', 'E'];
+
+            q.options.forEach((optText, optIdx) => {
+                const isSelected = studentAnswers[index] === optIdx;
+
+                const optCard = document.createElement('div');
+                optCard.onclick = () => selectOption(optIdx);
+                optCard.className = `p-4 rounded-xl border-2 cursor-pointer transition flex items-start gap-3 ${
+                    isSelected 
+                        ? 'border-blue-600 bg-blue-50/80 shadow-sm' 
+                        : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50'
+                }`;
+
+                optCard.innerHTML = `
+                    <div class="w-7 h-7 rounded-lg flex items-center justify-center font-bold text-xs shrink-0 ${
+                        isSelected ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-600 border border-slate-300'
+                    }">
+                        ${optionLetters[optIdx]}
+                    </div>
+                    <div class="text-sm sm:text-base text-slate-700 font-medium pt-0.5 leading-relaxed">
+                        ${optText}
+                    </div>
+                `;
+
+                optsContainer.appendChild(optCard);
+            });
+
+            // Update Prev/Next Buttons
+            document.getElementById('btn-prev').disabled = (index === 0);
+            
+            const btnNext = document.getElementById('btn-next');
+            if (index === 9) {
+                btnNext.classList.add('hidden');
+            } else {
+                btnNext.classList.remove('hidden');
+            }
+
+            // Update Palette UI
+            updatePaletteUI();
+        }
+
+        // SELECT OPTION
+        function selectOption(optionIndex) {
+            studentAnswers[currentQuestionIdx] = optionIndex;
+            renderQuestion(currentQuestionIdx);
+        }
+
+        // PALETTE BUILD & UPDATE
+        function buildPalette() {
+            const pal = document.getElementById('question-palette');
+            pal.innerHTML = '';
+            for (let i = 0; i < 10; i++) {
+                const btn = document.createElement('button');
+                btn.id = `pal-btn-${i}`;
+                btn.onclick = () => renderQuestion(i);
+                btn.innerText = i + 1;
+                btn.className = 'w-8 h-8 rounded-lg text-xs font-bold transition flex items-center justify-center border';
+                pal.appendChild(btn);
+            }
+            updatePaletteUI();
+        }
+
+        function updatePaletteUI() {
+            for (let i = 0; i < 10; i++) {
+                const btn = document.getElementById(`pal-btn-${i}`);
+                if (!btn) continue;
+
+                const isCurrent = (i === currentQuestionIdx);
+                const isAnswered = (studentAnswers[i] !== null);
+
+                if (isCurrent) {
+                    btn.className = 'w-8 h-8 rounded-lg text-xs font-bold ring-2 ring-blue-600 bg-blue-600 text-white border-blue-600 shadow';
+                } else if (isAnswered) {
+                    btn.className = 'w-8 h-8 rounded-lg text-xs font-bold bg-emerald-100 text-emerald-800 border-emerald-300';
+                } else {
+                    btn.className = 'w-8 h-8 rounded-lg text-xs font-bold bg-slate-100 text-slate-600 border-slate-300 hover:bg-slate-200';
+                }
+            }
+        }
+
+        // NEXT / PREV
+        function nextQuestion() {
+            if (currentQuestionIdx < 9) {
+                renderQuestion(currentQuestionIdx + 1);
+            }
+        }
+
+        function prevQuestion() {
+            if (currentQuestionIdx > 0) {
+                renderQuestion(currentQuestionIdx - 1);
+            }
+        }
+
+        // CONFIRM SUBMIT
+        function confirmSubmit() {
+            const unansweredCount = studentAnswers.filter(a => a === null).length;
+            let msg = 'Apakah Anda yakin ingin mengumpulkan jawaban ujian sekarang?';
+            if (unansweredCount > 0) {
+                msg = `Perhatian! Ada ${unansweredCount} soal yang BELUM dijawab.
+Yakin ingin mengumpulkan ujian?`;
+            }
+
+            if (confirm(msg)) {
+                finishExam();
+            }
+        }
+
+        // FINISH EXAM & CALCULATE SCORE
+        function finishExam() {
+            clearInterval(timerInterval);
+            endTime = new Date();
+
+            let correctCount = 0;
+            let wrongCount = 0;
+            let emptyCount = 0;
+
+            currentExamQuestions.forEach((q, idx) => {
+                const ans = studentAnswers[idx];
+                if (ans === null) {
+                    emptyCount++;
+                } else if (ans === q.answer) {
+                    correctCount++;
+                } else {
+                    wrongCount++;
+                }
+            });
+
+            const finalScore = correctCount * 10; // Max 100
+
+            // Time Taken
+            const timeDiffSec = Math.floor((endTime - startTime) / 1000);
+            const minutesTaken = Math.floor(timeDiffSec / 60);
+            const secondsTaken = timeDiffSec % 60;
+            const timeFormatted = `${minutesTaken < 10 ? '0' : ''}${minutesTaken}:${secondsTaken < 10 ? '0' : ''}${secondsTaken}`;
+
+            // Display Results
+            document.getElementById('display-final-score').innerText = finalScore;
+            document.getElementById('stat-correct').innerText = correctCount;
+            document.getElementById('stat-wrong').innerText = wrongCount;
+            document.getElementById('stat-empty').innerText = emptyCount;
+            document.getElementById('stat-time').innerText = timeFormatted;
+
+            // Predicate & Color
+            const scoreBanner = document.getElementById('score-banner-bg');
+            const predText = document.getElementById('display-score-predicate');
+
+            if (finalScore >= 80) {
+                scoreBanner.className = 'bg-gradient-to-r from-emerald-600 to-teal-700 p-6 sm:p-8 text-white text-center';
+                predText.innerText = 'Predikat: TUNTAS - SANGAT BAIK (LULUS)';
+            } else if (finalScore >= 70) {
+                scoreBanner.className = 'bg-gradient-to-r from-blue-600 to-indigo-700 p-6 sm:p-8 text-white text-center';
+                predText.innerText = 'Predikat: TUNTAS - BAIK (LULUS)';
+            } else {
+                scoreBanner.className = 'bg-gradient-to-r from-amber-600 to-rose-700 p-6 sm:p-8 text-white text-center';
+                predText.innerText = 'Predikat: BELUM TUNTAS (MEMERLUKAN REMIDI)';
+            }
+
+            // Fill Printable Info
+            document.getElementById('res-nama').innerText = studentData.nama;
+            document.getElementById('res-kelas-nis').innerText = `${studentData.kelas} / ${studentData.nis}`;
+            document.getElementById('res-sekolah').innerText = studentData.sekolah;
+            document.getElementById('res-tanggal').innerText = new Date().toLocaleString('id-ID', { dateStyle: 'full', timeStyle: 'short' });
+
+            // Render Detailed Review
+            renderReviewList();
+
+            // Switch Page
+            showPage('page-hasil');
+            updateStepper(3);
+            document.getElementById('header-status').innerText = 'Langkah 3: Skor & Pembahasan Ujian';
+        }
+
+        // RENDER REVIEW LIST
+        function renderReviewList() {
+            const revContainer = document.getElementById('review-container');
+            revContainer.innerHTML = '';
+
+            const optionLetters = ['A', 'B', 'C', 'D', 'E'];
+
+            currentExamQuestions.forEach((q, idx) => {
+                const userAns = studentAnswers[idx];
+                const isCorrect = (userAns === q.answer);
+                const isEmpty = (userAns === null);
+
+                const qCard = document.createElement('div');
+                qCard.className = `p-5 rounded-xl border text-sm leading-relaxed ${
+                    isCorrect 
+                        ? 'border-emerald-200 bg-emerald-50/40' 
+                        : 'border-rose-200 bg-rose-50/40'
+                }`;
+
+                let statusBadge = '';
+                if (isCorrect) {
+                    statusBadge = `<span class="bg-emerald-600 text-white text-xs font-bold px-2.5 py-1 rounded-md">✓ Benar (+10 Poin)</span>`;
+                } else if (isEmpty) {
+                    statusBadge = `<span class="bg-amber-500 text-white text-xs font-bold px-2.5 py-1 rounded-md">! Tidak Dijawab (0 Poin)</span>`;
+                } else {
+                    statusBadge = `<span class="bg-rose-600 text-white text-xs font-bold px-2.5 py-1 rounded-md">✗ Salah (0 Poin)</span>`;
+                }
+
+                let optionsHTML = '';
+                q.options.forEach((optText, optIdx) => {
+                    let optStyle = 'bg-white border-slate-200 text-slate-700';
+                    
+                    if (optIdx === q.answer) {
+                        optStyle = 'bg-emerald-100 border-emerald-400 font-bold text-emerald-900';
+                    }
+                    if (userAns === optIdx && !isCorrect) {
+                        optStyle = 'bg-rose-100 border-rose-400 font-bold text-rose-900 line-through';
+                    }
+
+                    optionsHTML += `
+                        <div class="p-2.5 rounded-lg border text-xs sm:text-sm flex items-start gap-2 ${optStyle}">
+                            <span class="font-bold shrink-0">${optionLetters[optIdx]}.</span>
+                            <span>${optText}</span>
+                            ${optIdx === q.answer ? '<span class="ml-auto text-xs font-bold text-emerald-700">(Jawaban Benar)</span>' : ''}
+                            ${userAns === optIdx && !isCorrect ? '<span class="ml-auto text-xs font-bold text-rose-700">(Jawaban Anda)</span>' : ''}
+                        </div>
+                    `;
+                });
+
+                qCard.innerHTML = `
+                    <div class="flex flex-wrap justify-between items-center gap-2 mb-3">
+                        <span class="font-bold text-slate-800">Soal No. ${idx + 1} (${q.category})</span>
+                        ${statusBadge}
+                    </div>
+
+                    <p class="font-semibold text-slate-800 text-base mb-3">${q.question}</p>
+
+                    <div class="space-y-2 mb-4">
+                        ${optionsHTML}
+                    </div>
+
+                    <div class="bg-white p-3 rounded-lg border border-slate-200 text-xs text-slate-700 space-y-1">
+                        <p class="font-bold text-blue-900">💡 Pembahasan Teknis:</p>
+                        <p class="text-slate-600 leading-relaxed">${q.explanation}</p>
+                    </div>
+                `;
+
+                revContainer.appendChild(qCard);
+            });
+        }
+
+        // RESTART EXAM
+        function restartExam() {
+            if (confirm('Ulangi ujian? Sistem akan mengacak 10 soal baru dari database.')) {
+                // Keep student data, restart exam
+                currentExamQuestions = getRandomQuestions(QUESTION_BANK, 10);
+                studentAnswers = new Array(10).fill(null);
+                currentQuestionIdx = 0;
+                timeRemaining = 15 * 60;
+                startTime = new Date();
+
+                showPage('page-ujian');
+                updateStepper(2);
+                document.getElementById('header-status').innerText = 'Langkah 2: Sesi Ujian Berlangsung';
+
+                buildPalette();
+                renderQuestion(0);
+                startTimer();
+            }
+        }
+
+        // MAP KATEGORI SOAL -> KODE CP UNTUK RAPOR
+        function categoryToCP(category) {
+            switch (category) {
+                case 'Hardware Komputer':
+                    return { kode: 'CP-01', deskripsi: 'Menganalisis perangkat keras komputer' };
+                case 'Tahapan Perakitan':
+                    return { kode: 'CP-02', deskripsi: 'Menerapkan prosedur perakitan komputer' };
+                case 'Troubleshooting Perakitan':
+                    return { kode: 'CP-03', deskripsi: 'Melakukan troubleshooting perangkat keras' };
+                default:
+                    return { kode: 'CP-01', deskripsi: 'Menganalisis perangkat keras komputer' };
+            }
+        }
+
+        // DOWNLOAD RAPOR CP BERDASARKAN HASIL UJIAN ASLI (INTEGRASI DENGAN SERVER)
+        async function downloadRaporPDF() {
+            const pemetaanCP = currentExamQuestions.map(q => {
+                const cp = categoryToCP(q.category);
+                return { soal_id: String(q.id), kode_cp: cp.kode, deskripsi: cp.deskripsi, kunci: q.answer };
+            });
+
+            const jawabanSiswa = {};
+            currentExamQuestions.forEach((q, idx) => {
+                jawabanSiswa[q.id] = studentAnswers[idx];
+            });
+
+            const payload = {
+                siswa: {
+                    nama: studentData.nama,
+                    kelas: studentData.kelas,
+                    nis: studentData.nis,
+                    sekolah: studentData.sekolah
+                },
+                ujian: {
+                    judul: 'Ujian & Latihan Perakitan Komputer',
+                    tanggal: new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })
+                },
+                pemetaan_cp: pemetaanCP,
+                jawaban_siswa: jawabanSiswa
+            };
+
+            try {
+                const resp = await fetch('/api/rapor-pdf', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                if (!resp.ok) {
+                    throw new Error('Server mengembalikan kode ' + resp.status);
+                }
+
+                const blob = await resp.blob();
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `Rapor_${studentData.nama.replace(/[^a-zA-Z0-9]+/g, '_')}.pdf`;
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                setTimeout(() => URL.revokeObjectURL(url), 5000);
+            } catch (err) {
+                alert('Gagal mengunduh Rapor PDF: ' + err.message + '\n\nPastikan aplikasi dibuka lewat server (http://localhost:3000) agar terhubung ke pembuat PDF.');
+            }
+        }
+    </script>
+</body>
+</html>

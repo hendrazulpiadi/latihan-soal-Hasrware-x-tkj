@@ -2,12 +2,14 @@
 
 Aplikasi ujian interaktif untuk mata pelajaran **Perangkat Keras & Perakitan Komputer**
 berbasis **Dasar-Dasar Teknik Jaringan Komputer dan Telekomunikasi (TJKT)**.
-Terdiri dari dua bagian yang saling terhubung:
+Seluruh fitur (termasuk **laporan PDF**) berjalan **sepenuhnya di sisi browser**,
+sehingga siap di-hosting statis seperti **GitHub Pages** tanpa perlu server.
 
 | Bagian | File | Fungsi |
 |--------|------|--------|
 | Aplikasi Ujian | `index.html` | Ujian/latihan 10 soal acak (dari 36 soal bank), timer 15 menit, skor, dan pembahasan |
-| Server Rapor | `index.js` | Express + Puppeteer yang membuat PDF **Laporan Ketercapaian Capaian Pembelajaran (CP)** |
+| Rapor CP (client-side) | `index.html` | PDF Laporan Ketercapaian CP digenerate langsung di browser memakai html2pdf.js |
+| Server Opsional | `index.js` | Express (local development saja) — tidak wajib untuk dijalankan |
 
 ## Fitur
 
@@ -16,17 +18,17 @@ Terdiri dari dua bagian yang saling terhubung:
 - **Timer 15 menit** dengan pengumpulan otomatis saat waktu habis.
 - Palet navigasi cepat + navigasi soal sebelumnya/selanjutnya.
 - Halaman hasil: skor, statistik benar/salah/kosong, predikat, dan **pembahasan teknis** per soal.
-- **Unduh Rapor CP (PDF)** — hasil ujian nyata siswa dikirim ke server dan dihasilkan menjadi PDF
-  yang mengelompokkan ketercapaian per Capaian Pembelajaran (CP) dengan status **Tuntas/Pengayaan**.
+- **Unduh Rapor CP (PDF)** — laporan dihasilkan **di browser** dari hasil ujian nyata siswa,
+  dikelompokkan per Capaian Pembelajaran (CP) dengan status **Tuntas/Pengayaan**.
 
 ## Cara Menjalankan
 
-### Prasyarat
+### Opsi A — Hosting statis (disarankan, mis. GitHub Pages)
 
-- Node.js 18+ (diuji pada v24)
-- Internet (untuk CDN Tailwind di `index.html`)
+`index.html` adalah file statis murni. Cukup unggah ke hosting statis (GitHub Pages, Netlify, Vercel, dsb.)
+dan buka URL-nya. Tidak butuh Node.js.
 
-### Langkah
+### Opsi B — Server lokal (pengembangan)
 
 ```bash
 npm install     # install express + puppeteer (sekali saja)
@@ -35,22 +37,19 @@ npm start       # atau: node index.js
 
 Buka **http://localhost:3000** di browser.
 
-> Jika aplikasi dibuka langsung sebagai `file://` (tanpa server), fitur
-> **Unduh Rapor CP (PDF)** tidak akan berfungsi karena membutuhkan koneksi ke server.
-
-## Alur Integrasi
+## Alur Pembuatan Rapor (Client-Side)
 
 ```
 Siswa mengerjakan ujian (index.html)
         │
         ▼
 Klik "Unduh Rapor CP (PDF)"
-        │  POST /api/rapor-pdf  { siswa, ujian, pemetaan_cp, jawaban_siswa }
+        │  hitungKetercapaianClient() → buildReportHTML()
         ▼
-Server menghitung ketercapaian CP (index.js)
-        │  hitungKetercapaian()  →  renderHTML()  →  generatePDFBuffer() (Puppeteer)
+html2pdf.js (html2canvas + jsPDF) merender rapor menjadi PDF
+        │  Dihitung & diunduh langsung di browser — tanpa server
         ▼
-PDF Laporan Ketercapaian CP dikirim kembali & diunduh
+File Rapor_<nama_siswa>.pdf terunduh
 ```
 
 Pemetaan kategori soal ke kode CP (lihat `categoryToCP()` di `index.html`):
@@ -61,50 +60,23 @@ Pemetaan kategori soal ke kode CP (lihat `categoryToCP()` di `index.html`):
 | Tahapan Perakitan | CP-02 |
 | Troubleshooting Perakitan | CP-03 |
 
-## API Server
-
-### `GET /`
-
-Menyajikan aplikasi ujian (`index.html`).
-
-### `GET /rapor-pdf`
-
-Contoh demo (data *mock* hardcoded) untuk menguji pembuatan PDF tanpa mengerjakan ujian.
-
-### `POST /api/rapor-pdf`
-
-Menerima JSON hasil ujian nyata dan mengembalikan PDF rapor.
-
-Contoh body:
-
-```json
-{
-  "siswa": { "nama": "Budi Santoso", "kelas": "X TKJ 1", "nis": "1234567890" },
-  "ujian": { "judul": "Ujian & Latihan Perakitan Komputer", "tanggal": "11 Agustus 2026" },
-  "pemetaan_cp": [
-    { "soal_id": "Q1", "kode_cp": "CP-01", "deskripsi": "Menganalisis perangkat keras komputer", "kunci": 1 }
-  ],
-  "jawaban_siswa": { "Q1": 1 }
-}
-```
-
-Keterangan:
-- `kunci` dan nilai pada `jawaban_siswa` adalah **indeks opsi jawaban** (0–4), bukan huruf.
-- Ambang kelulusan CP default **70%** (dapat diubah lewat parameter `threshold` pada `hitungKetercapaian()`).
+- Ambang kelulusan CP default **70%** → status **Tuntas** / **Pengayaan**.
 
 ## Struktur Proyek
 
 ```
 .
-├── index.html      # Aplikasi ujian (frontend, vanilla JS + Tailwind CDN)
-├── index.js        # Server Express + generator PDF (Puppeteer)
+├── index.html      # Aplikasi ujian + rapor PDF client-side (Tailwind + html2pdf.js via CDN)
+├── index.js        # Server Express opsional (local development)
 ├── package.json
 └── README.md
 ```
 
 ## Catatan Teknis
 
-- PDF dibuat dengan Puppeteer (Chromium diunduh otomatis saat `npm install`).
-- Format PDF: A4 portrait, background tercetak.
+- Dependensi eksternal: **Tailwind CSS CDN** dan **html2pdf.js CDN** → butuh koneksi internet.
+- PDF rapor: A4 portrait, hasil render elemen HTML dengan format mirip rapor resmi.
 - Nama file PDF mengikuti nama siswa, contoh: `Rapor_Budi_Santoso.pdf`.
 - Dibangun untuk SMKS Al-Azhar Batam; sesuaikan nama sekolah di formulir data diri sesuai kebutuhan.
+- `index.js` (Express + Puppeteer) disertakan untuk pengembangan lokal dan demo PDF versi server
+  (`GET /rapor-pdf`, `POST /api/rapor-pdf`) — **opsional** dan tidak diperlukan untuk GitHub Pages.

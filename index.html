@@ -25,6 +25,8 @@
             }
         }
     </script>
+    <!-- html2pdf.js CDN (generasi PDF rapor di sisi browser) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
     <style>
         @media print {
             .no-print { display: none !important; }
@@ -314,6 +316,9 @@
     <footer class="bg-slate-800 text-slate-400 py-4 text-center text-xs no-print mt-auto">
         <p>&copy; Media Pembelajaran TJKT / TKJ - Pemahaman Perangkat Keras & Perakitan Komputer</p>
     </footer>
+
+    <!-- Container off-screen untuk render PDF rapor -->
+    <div id="rapor-cetak" style="position:absolute; left:-9999px; top:0; width:794px;"></div>
 
     <!-- JavaScript Application Logic -->
     <script>
@@ -1230,55 +1235,118 @@ Yakin ingin mengumpulkan ujian?`;
             }
         }
 
-        // DOWNLOAD RAPOR CP BERDASARKAN HASIL UJIAN ASLI (INTEGRASI DENGAN SERVER)
-        async function downloadRaporPDF() {
-            const pemetaanCP = currentExamQuestions.map(q => {
-                const cp = categoryToCP(q.category);
-                return { soal_id: String(q.id), kode_cp: cp.kode, deskripsi: cp.deskripsi, kunci: q.answer };
-            });
-
-            const jawabanSiswa = {};
+        // HITUNG KETERCAPAIAN CP DI BROWSER (setara hitungKetercapaian di index.js)
+        function hitungKetercapaianClient() {
+            const map = {};
             currentExamQuestions.forEach((q, idx) => {
-                jawabanSiswa[q.id] = studentAnswers[idx];
+                const cp = categoryToCP(q.category);
+                if (!map[cp.kode]) {
+                    map[cp.kode] = { kode: cp.kode, deskripsi: cp.deskripsi, total: 0, benar: 0 };
+                }
+                map[cp.kode].total += 1;
+                if (studentAnswers[idx] === q.answer) {
+                    map[cp.kode].benar += 1;
+                }
             });
 
-            const payload = {
-                siswa: {
-                    nama: studentData.nama,
-                    kelas: studentData.kelas,
-                    nis: studentData.nis,
-                    sekolah: studentData.sekolah
-                },
-                ujian: {
-                    judul: 'Ujian & Latihan Perakitan Komputer',
-                    tanggal: new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })
-                },
-                pemetaan_cp: pemetaanCP,
-                jawaban_siswa: jawabanSiswa
-            };
+            return Object.values(map).map(cp => {
+                const persen = Math.round((cp.benar / cp.total) * 100);
+                return {
+                    ...cp,
+                    persentase: persen,
+                    status: persen >= 70 ? 'Tuntas' : 'Pengayaan'
+                };
+            });
+        }
 
+        // BANGUN HTML RAPOR (AKAN DIRENDER MENJADI PDF DI BROWSER)
+        function buildReportHTML() {
+            const hasilCP = hitungKetercapaianClient();
+
+            const barisTabel = hasilCP.map(cp => `
+                <tr>
+                    <td style="border-bottom:1px solid #e2e8f0; padding:8px; vertical-align:top;"><strong>${cp.kode}</strong></td>
+                    <td style="border-bottom:1px solid #e2e8f0; padding:8px; vertical-align:top;">${cp.deskripsi}</td>
+                    <td style="border-bottom:1px solid #e2e8f0; padding:8px; vertical-align:top; text-align:center;">${cp.benar} / ${cp.total} Soal</td>
+                    <td style="border-bottom:1px solid #e2e8f0; padding:8px; vertical-align:top; text-align:center;">
+                        ${cp.persentase}%
+                        <div style="background-color:#edf2f7; height:8px; border-radius:3px; overflow:hidden; margin-top:4px;">
+                            <div style="width:${cp.persentase}%; height:100%; background-color:${cp.persentase >= 70 ? '#3182ce' : '#dd6b20'};"></div>
+                        </div>
+                    </td>
+                    <td style="border-bottom:1px solid #e2e8f0; padding:8px; vertical-align:top; text-align:center;">
+                        <span style="display:inline-block; padding:3px 8px; border-radius:4px; font-weight:bold; font-size:10px; ${cp.persentase >= 70 ? 'background-color:#c6f6d5; color:#22543d;' : 'background-color:#feebc8; color:#744210;'}">${cp.status}</span>
+                    </td>
+                </tr>`).join('');
+
+            const tanggal = new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+
+            return `
+            <div style="width:794px; padding:56.7px; box-sizing:border-box; background-color:#ffffff; color:#333333; font-family:'Segoe UI', Arial, sans-serif; font-size:12px; line-height:1.4;">
+                <div style="border-bottom:2px solid #1a365d; padding-bottom:8px; margin-bottom:15px;">
+                    <h2 style="margin:0; color:#1a365d; font-size:16px; text-transform:uppercase;">Laporan Ketercapaian CP Ujian</h2>
+                    <p style="margin:2px 0 0 0; color:#666666;">${studentData.sekolah || 'Sekolah'}</p>
+                </div>
+
+                <table style="width:100%; border-collapse:collapse; margin-bottom:15px; font-size:12px;">
+                    <tr>
+                        <td style="padding:3px 0; width:50%;"><strong>Nama:</strong> ${studentData.nama}</td>
+                        <td style="padding:3px 0; width:50%;"><strong>Kelas:</strong> ${studentData.kelas}</td>
+                    </tr>
+                    <tr>
+                        <td style="padding:3px 0;"><strong>NIS/NISN:</strong> ${studentData.nis}</td>
+                        <td style="padding:3px 0;"><strong>Tanggal:</strong> ${tanggal}</td>
+                    </tr>
+                </table>
+
+                <table style="width:100%; border-collapse:collapse; margin-top:10px;">
+                    <thead>
+                        <tr>
+                            <th style="background-color:#2b6cb0; color:#ffffff; text-align:left; padding:8px; font-size:11px; width:12%;">Kode</th>
+                            <th style="background-color:#2b6cb0; color:#ffffff; text-align:left; padding:8px; font-size:11px; width:48%;">Capaian Pembelajaran (CP)</th>
+                            <th style="background-color:#2b6cb0; color:#ffffff; text-align:center; padding:8px; font-size:11px; width:15%;">Skor</th>
+                            <th style="background-color:#2b6cb0; color:#ffffff; text-align:center; padding:8px; font-size:11px; width:15%;">Penguasaan</th>
+                            <th style="background-color:#2b6cb0; color:#ffffff; text-align:center; padding:8px; font-size:11px; width:10%;">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>${barisTabel}</tbody>
+                </table>
+
+                <div style="margin-top:25px; text-align:right; font-size:10px; color:#a0aec0;">
+                    Dicetak otomatis oleh Sistem CBT | Tanggal: ${new Date().toLocaleDateString('id-ID')}
+                </div>
+            </div>`;
+        }
+
+        // UNDUH RAPOR CP (DIGENERATE LANGSUNG DI BROWSER — BERFUNGSI DI GITHUB PAGES)
+        async function downloadRaporPDF() {
             try {
-                const resp = await fetch('/api/rapor-pdf', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(payload)
-                });
+                const wadah = document.getElementById('rapor-cetak');
+                wadah.innerHTML = buildReportHTML();
 
-                if (!resp.ok) {
-                    throw new Error('Server mengembalikan kode ' + resp.status);
-                }
+                const namaFile = 'Rapor_' + studentData.nama.replace(/[^a-zA-Z0-9]+/g, '_') + '.pdf';
 
-                const blob = await resp.blob();
-                const url = URL.createObjectURL(blob);
+                const pdf = await html2pdf()
+                    .set({
+                        margin: 0,
+                        image: { type: 'jpeg', quality: 0.95 },
+                        html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff' },
+                        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+                    })
+                    .from(wadah)
+                    .toPdf()
+                    .get('pdf');
+
+                const url = pdf.output('bloburl');
                 const a = document.createElement('a');
                 a.href = url;
-                a.download = `Rapor_${studentData.nama.replace(/[^a-zA-Z0-9]+/g, '_')}.pdf`;
+                a.download = namaFile;
                 document.body.appendChild(a);
                 a.click();
                 a.remove();
                 setTimeout(() => URL.revokeObjectURL(url), 5000);
             } catch (err) {
-                alert('Gagal mengunduh Rapor PDF: ' + err.message + '\n\nPastikan aplikasi dibuka lewat server (http://localhost:3000) agar terhubung ke pembuat PDF.');
+                alert('Gagal membuat Rapor PDF: ' + err.message);
             }
         }
     </script>
